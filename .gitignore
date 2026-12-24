@@ -1,0 +1,21 @@
+/target/
+artifacts/
+.cache/
+screenshots/
+*.tar.gz
+*.pt
+*.blob
+*.mm
+.classpath
+.project
+.settings/
+
+# perf-opt evidence: large binary/csv traces are regenerated, keep manifests/hashes
+.perf-opt/evidence/**/*.etl
+.perf-opt/evidence/**/*.csv
+
+# rust build artifacts inside evidence harness dirs
+.perf-opt/evidence/**/target/
+
+# scratch trees / scripts used to produce evidence runs (not evidence themselves)
+.perf-opt/evidence/worktrees/

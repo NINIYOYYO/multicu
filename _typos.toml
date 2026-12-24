@@ -1,0 +1,8 @@
+# Spelling checker configuration (crate-ci/typos).
+# H.264 RTP aggregation packet terminology; not a typo.
+[default.extend-identifiers]
+STAP = "STAP"
+stap = "stap"
+
+[files]
+extend-exclude = ["vendor/"]

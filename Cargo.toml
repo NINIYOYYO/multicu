@@ -1,0 +1,83 @@
+[package]
+name = "multicu-computer-use"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[dependencies]
+async-trait = "0.1"
+axum = { version = "0.8", features = ["macros"] }
+base64 = "0.23"
+png = "0.18"
+# `simd` adds AVX2 FDCT/YCbCr paths behind a runtime `is_x86_feature_detected!` check
+# (jpeg-encoder src/encoder.rs:487), so non-AVX2 hosts keep the scalar path.
+jpeg-encoder = { version = "0.7.1", default-features = false, features = ["std", "simd"] }
+rmcp = { version = "3.14.0", default-features = false, features = ["client", "macros", "server", "transport-streamable-http-server"] }
+schemars = "1.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+bytes = "1"
+openh264 = { version = "=0.9.10", optional = true }
+webrtc = { version = "=0.21.4", optional = true }
+opura = { version = "=0.2.14", optional = true }
+rtc = { version = "=0.21.4", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+rmcp = { version = "3.14.0", default-features = false, features = ["client"] }
+async-trait = "0.1"
+opura = "=0.2.14"
+
+[features]
+realtime = ["dep:webrtc", "dep:rtc"]
+media-codecs = ["realtime", "dep:openh264", "dep:opura"]
+wgc = ["dep:windows-capture", "dep:windows-v062"]
+
+[[bin]]
+name = "record_trace"
+path = "src/bin/record_trace.rs"
+required-features = ["media-codecs"]
+
+[[bench]]
+name = "realtime_admission"
+harness = false
+required-features = ["realtime"]
+
+[[bench]]
+name = "realtime_audio_codec"
+harness = false
+required-features = ["media-codecs"]
+
+[[bench]]
+name = "wave34_micro"
+harness = false
+required-features = ["media-codecs"]
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Media_Audio", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_Graphics_Gdi", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Storage_Xps", "Win32_System_LibraryLoader", "Win32_UI_Controls", "Win32_UI_Input_Pointer", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_Security"] }
+windows-capture = { version = "=2.0.1", optional = true }
+windows-v062 = { package = "windows", version = "0.62.2", optional = true }
+
+
+[profile.test]
+debug = "line-tables-only"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[patch.crates-io]
+opura = { path = "vendor/opura" }
+rtc = { path = "vendor/rtc" }
+rtc-dtls = { path = "vendor/rtc-dtls" }
+rtc-rtp = { path = "vendor/rtc-rtp" }
+rtc-srtp = { path = "vendor/rtc-srtp" }
